@@ -175,16 +175,17 @@ def get_next_race(as_of_date=None):
     return None
 
 
-def get_current_season_year():
-    today = date.today()
-    current_year = today.year
-    if current_year in RACE_CALENDAR:
-        races = RACE_CALENDAR[current_year]
-        first_race = min(races.values())
-        if today < first_race - timedelta(days=30):
-            if current_year - 1 in RACE_CALENDAR:
-                last_race_prev = max(RACE_CALENDAR[current_year - 1].values())
-                if today <= last_race_prev + timedelta(days=30):
-                    return current_year - 1
-        return current_year
-    return current_year
+def get_current_season_year(as_of_date=None):
+    if as_of_date is None:
+        as_of_date = date.today()
+    started = [
+        year for year, races in RACE_CALENDAR.items()
+        if as_of_date >= min(races.values()) - timedelta(days=30)
+    ]
+    return max(started) if started else min(RACE_CALENDAR)
+
+
+def is_season_complete(year, as_of_date=None):
+    if as_of_date is None:
+        as_of_date = date.today()
+    return as_of_date > max(RACE_CALENDAR[year].values())
